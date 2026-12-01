@@ -58,8 +58,8 @@ const loginUserInDB = async (payload: loginPayload) => {
     role: user.rows[0].role,
   };
 
-  const token = jwt.sign(jwtPayload, config.jwt_access_token_secret, {
-    expiresIn: config.access_token_expires_in,
+  const token = jwt.sign(jwtPayload, config.jwt_secret, {
+    expiresIn: config.jwt_expires_in,
   });
 
   return {

@@ -20,7 +20,7 @@ const auth = (...roles: Role[]) => {
     }
     let decoded: jwt.JwtPayload;
     try {
-      decoded = jwt.verify(token, config.jwt_access_token_secret) as jwt.JwtPayload;
+      decoded = jwt.verify(token, config.jwt_secret) as jwt.JwtPayload;
     } catch (err: any) {
       // invalid, malformed or expired token
       return res.status(401).json({ success: false, message: err.message });

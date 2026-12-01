@@ -7,13 +7,10 @@ dotenv.config({
 
 const config = {
   port: process.env.PORT || 3000,
-  dbUrl: process.env.DB_URL || "",
-  jwt_access_token_secret: (process.env.JWT_ACCESS_TOKEN_SECRET as string) || "",
-  jwt_refresh_token_secret: (process.env.JWT_REFRESH_TOKEN_SECRET as string) || "",
-  access_token_expires_in: (process.env.ACCESS_TOKEN_EXPIRES_IN ||
-    "1d") as NonNullable<SignOptions["expiresIn"]>,
-  refresh_token_expires_in: (process.env.REFRESH_TOKEN_EXPIRES_IN ||
-    "30d") as NonNullable<SignOptions["expiresIn"]>,
+  dbUrl: process.env.DATABASE_URL || "",
+  jwt_secret: process.env.JWT_SECRET || "",
+  jwt_expires_in: (process.env.JWT_EXPIRES_IN ||
+    "7d") as NonNullable<SignOptions["expiresIn"]>,
 };
 
 export default config;
