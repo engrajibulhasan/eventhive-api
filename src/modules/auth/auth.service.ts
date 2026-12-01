@@ -6,33 +6,39 @@ import { USER_ROLE } from "../../types";
 import AppError from "../../utils/AppError";
 import type { loginPayload, signupPayload } from "./auth.interface";
 
-const isNonEmptyString = (value: unknown) =>
-  typeof value === "string" && value.trim().length > 0;
+const isEmpty = (value: unknown) =>
+  value === undefined || value === null || String(value).trim() === "";
 
 const signupUserInDB = async (payload: signupPayload) => {
   const { name, email, password, role } = payload;
 
-  if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
-    throw new AppError(400, "name, email and password are required");
+  if (isEmpty(name)) {
+    throw AppError(400, "name is required");
+  }
+  if (isEmpty(email)) {
+    throw AppError(400, "email is required");
+  }
+  if (isEmpty(password)) {
+    throw AppError(400, "password is required");
   }
   if (!/^\S+@\S+\.\S+$/.test(email)) {
-    throw new AppError(400, "Invalid email address");
+    throw AppError(400, "Invalid email address");
   }
   if (role !== undefined && !Object.values(USER_ROLE).includes(role)) {
-    throw new AppError(400, "role must be attendee or organizer");
+    throw AppError(400, "role must be attendee or organizer");
   }
 
   const existing = await pool.query(`SELECT id FROM users WHERE email=$1`, [email]);
   if (existing.rowCount) {
-    throw new AppError(409, "Email already registered");
+    throw AppError(409, "Email already registered");
   }
 
-  const hashPassword = await bcrypt.hash(password, 10);
+  const hashPassword = await bcrypt.hash(String(password), 10);
   const result = await pool.query(
     `INSERT INTO users (name, email, password, role)
      VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
      RETURNING id, name, email, role, created_at, updated_at`,
-    [name.trim(), email, hashPassword, role ?? null],
+    [name, email, hashPassword, role],
   );
   return result.rows[0];
 };
@@ -40,21 +46,24 @@ const signupUserInDB = async (payload: signupPayload) => {
 const loginUserInDB = async (payload: loginPayload) => {
   const { email, password } = payload;
 
-  if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
-    throw new AppError(400, "email and password are required");
+  if (isEmpty(email)) {
+    throw AppError(400, "email is required");
+  }
+  if (isEmpty(password)) {
+    throw AppError(400, "password is required");
   }
 
   const user = await pool.query(`SELECT * FROM users WHERE email=$1`, [email]);
   const matchPassword =
-    user.rowCount !== 0 && (await bcrypt.compare(password, user.rows[0].password));
+    user.rowCount !== 0 && (await bcrypt.compare(String(password), user.rows[0].password));
   if (!matchPassword) {
-    throw new AppError(401, "Invalid email or password");
+    throw AppError(401, "Invalid email or password");
   }
 
   const jwtPayload = {
     id: user.rows[0].id,
-    email: user.rows[0].email,
     name: user.rows[0].name,
+    email: user.rows[0].email,
     role: user.rows[0].role,
   };
 
