@@ -2,7 +2,7 @@
 
 An event & ticket booking backend.
 
-- **Live URL:** https://eventhive-api-opal.vercel.app
+- **Live URL:** https://eventhive-api2.vercel.app
 - **Project video:**
 
 ## Tech stack
