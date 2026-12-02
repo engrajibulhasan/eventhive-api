@@ -4,7 +4,10 @@ import { bookingService } from "./booking.service";
 
 const createBooking = async (req: Request, res: Response) => {
   try {
-    const result = await bookingService.createBookingInDB(req.body ?? {}, req.user?.id);
+    const result = await bookingService.createBookingInDB(
+      req.body ?? {},
+      req.user?.id,
+    );
     sendResponse(res, {
       status: 201,
       success: true,

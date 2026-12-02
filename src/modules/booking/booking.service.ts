@@ -15,7 +15,9 @@ const createBookingInDB = async (payload: IBooking, userId: number) => {
     throw AppError(400, "tickets_booked must be a whole number greater than 0");
   }
 
-  const eventResult = await pool.query(`SELECT * FROM events WHERE id=$1`, [event_id]);
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id=$1`, [
+    event_id,
+  ]);
   if (eventResult.rowCount === 0) {
     throw AppError(404, "Event not found");
   }

@@ -28,7 +28,9 @@ const signupUserInDB = async (payload: signupPayload) => {
     throw AppError(400, "role must be attendee or organizer");
   }
 
-  const existing = await pool.query(`SELECT id FROM users WHERE email=$1`, [email]);
+  const existing = await pool.query(`SELECT id FROM users WHERE email=$1`, [
+    email,
+  ]);
   if (existing.rowCount) {
     throw AppError(409, "Email already registered");
   }
@@ -55,7 +57,8 @@ const loginUserInDB = async (payload: loginPayload) => {
 
   const user = await pool.query(`SELECT * FROM users WHERE email=$1`, [email]);
   const matchPassword =
-    user.rowCount !== 0 && (await bcrypt.compare(String(password), user.rows[0].password));
+    user.rowCount !== 0 &&
+    (await bcrypt.compare(String(password), user.rows[0].password));
   if (!matchPassword) {
     throw AppError(401, "Invalid email or password");
   }

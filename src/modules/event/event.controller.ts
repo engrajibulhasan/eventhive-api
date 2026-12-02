@@ -4,7 +4,10 @@ import { eventService } from "./event.service";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.createEventInDB(req.body ?? {}, req.user?.id);
+    const result = await eventService.createEventInDB(
+      req.body ?? {},
+      req.user?.id,
+    );
     sendResponse(res, {
       status: 201,
       success: true,
@@ -22,7 +25,9 @@ const createEvent = async (req: Request, res: Response) => {
 
 const getAllEvents = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.getAllEventsFromDB(req.query.search as string);
+    const result = await eventService.getAllEventsFromDB(
+      req.query.search as string,
+    );
     sendResponse(res, {
       status: 200,
       success: true,
@@ -40,7 +45,9 @@ const getAllEvents = async (req: Request, res: Response) => {
 
 const getEventById = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.getEventByIdFromDB(req.params.id as string);
+    const result = await eventService.getEventByIdFromDB(
+      req.params.id as string,
+    );
     sendResponse(res, {
       status: 200,
       success: true,
@@ -80,7 +87,10 @@ const updateEvent = async (req: Request, res: Response) => {
 
 const deleteEvent = async (req: Request, res: Response) => {
   try {
-    const result = await eventService.deleteEventFromDB(req.params.id as string, req.user?.id);
+    const result = await eventService.deleteEventFromDB(
+      req.params.id as string,
+      req.user?.id,
+    );
     sendResponse(res, {
       status: 200,
       success: true,

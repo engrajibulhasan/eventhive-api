@@ -25,12 +25,10 @@ const auth = (...roles: Role[]) => {
     }
 
     if (roles.length > 0 && !roles.includes(decoded.role)) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "Forbidden! User doesn't have access",
-        });
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden! User doesn't have access",
+      });
     }
     req.user = decoded;
 

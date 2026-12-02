@@ -3,7 +3,8 @@ import AppError from "../../utils/AppError";
 import type { IEvent } from "./event.interface";
 
 const createEventInDB = async (payload: IEvent, organizerId: number) => {
-  const { title, description, category, date, location, total_seats, price } = payload;
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
 
   if (
     !title ||
@@ -14,7 +15,10 @@ const createEventInDB = async (payload: IEvent, organizerId: number) => {
     total_seats === undefined ||
     price === undefined
   ) {
-    throw AppError(400, "title, description, category, date, location, total_seats and price are required");
+    throw AppError(
+      400,
+      "title, description, category, date, location, total_seats and price are required",
+    );
   }
   if (total_seats <= 0) {
     throw AppError(400, "total_seats must be greater than 0");
@@ -30,7 +34,16 @@ const createEventInDB = async (payload: IEvent, organizerId: number) => {
     `INSERT INTO events (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
      VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
      RETURNING *`,
-    [title, description, category, date, location, total_seats, price, organizerId],
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizerId,
+    ],
   );
   return result.rows[0];
 };
@@ -46,7 +59,9 @@ const getAllEventsFromDB = async (search?: string) => {
     return result.rows;
   }
 
-  const result = await pool.query(`SELECT * FROM events ORDER BY created_at DESC`);
+  const result = await pool.query(
+    `SELECT * FROM events ORDER BY created_at DESC`,
+  );
   return result.rows;
 };
 
@@ -61,9 +76,10 @@ const getEventByIdFromDB = async (id: string) => {
   }
   const event = result.rows[0];
 
-  const organizer = await pool.query(`SELECT id, name, email FROM users WHERE id=$1`, [
-    event.organizer_id,
-  ]);
+  const organizer = await pool.query(
+    `SELECT id, name, email FROM users WHERE id=$1`,
+    [event.organizer_id],
+  );
 
   return { ...event, organizer: organizer.rows[0] };
 };
@@ -83,7 +99,11 @@ const findOwnEvent = async (id: string, userId: number) => {
   return result.rows[0];
 };
 
-const updateEventInDB = async (id: string, payload: Partial<IEvent>, userId: number) => {
+const updateEventInDB = async (
+  id: string,
+  payload: Partial<IEvent>,
+  userId: number,
+) => {
   const fields: (keyof IEvent)[] = [
     "title",
     "description",
@@ -125,7 +145,10 @@ const updateEventInDB = async (id: string, payload: Partial<IEvent>, userId: num
     );
     const availableSeats = payload.total_seats - Number(sold.rows[0].sold);
     if (availableSeats < 0) {
-      throw AppError(400, "total_seats cannot be less than tickets already sold");
+      throw AppError(
+        400,
+        "total_seats cannot be less than tickets already sold",
+      );
     }
     values.push(availableSeats);
     setParts.push(`available_seats = $${values.length}`);
