@@ -6,28 +6,36 @@ const createEventInDB = async (payload: IEvent, organizerId: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
-  if (
-    !title ||
-    !description ||
-    !category ||
-    !date ||
-    !location ||
-    total_seats === undefined ||
-    price === undefined
-  ) {
-    throw AppError(
-      400,
-      "title, description, category, date, location, total_seats and price are required",
-    );
+  const errors = [];
+  if (!title) {
+    errors.push({ field: "title", message: "title is required" });
   }
-  if (total_seats <= 0) {
-    throw AppError(400, "total_seats must be greater than 0");
+  if (!description) {
+    errors.push({ field: "description", message: "description is required" });
   }
-  if (price < 0) {
-    throw AppError(400, "price must be 0 or greater");
+  if (!category) {
+    errors.push({ field: "category", message: "category is required" });
   }
-  if (isNaN(new Date(date).getTime())) {
-    throw AppError(400, "date is invalid");
+  if (!location) {
+    errors.push({ field: "location", message: "location is required" });
+  }
+  if (!date) {
+    errors.push({ field: "date", message: "date is required" });
+  } else if (isNaN(new Date(date).getTime())) {
+    errors.push({ field: "date", message: "date is invalid" });
+  }
+  if (total_seats === undefined) {
+    errors.push({ field: "total_seats", message: "total_seats is required" });
+  } else if (total_seats <= 0) {
+    errors.push({ field: "total_seats", message: "Must be greater than 0" });
+  }
+  if (price === undefined) {
+    errors.push({ field: "price", message: "price is required" });
+  } else if (price < 0) {
+    errors.push({ field: "price", message: "Must be 0 or greater" });
+  }
+  if (errors.length) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
   const result = await pool.query(
@@ -67,12 +75,14 @@ const getAllEventsFromDB = async (search?: string) => {
 
 const getEventByIdFromDB = async (id: string) => {
   if (!Number.isInteger(Number(id))) {
-    throw AppError(400, "Invalid event id");
+    throw new AppError(400, "Validation Error", [
+      { field: "id", message: "Invalid event id" },
+    ]);
   }
 
   const result = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
   if (result.rowCount === 0) {
-    throw AppError(404, "Event not found");
+    throw new AppError(404, "Event not found");
   }
   const event = result.rows[0];
 
@@ -86,15 +96,17 @@ const getEventByIdFromDB = async (id: string) => {
 
 const findOwnEvent = async (id: string, userId: number) => {
   if (!Number.isInteger(Number(id))) {
-    throw AppError(400, "Invalid event id");
+    throw new AppError(400, "Validation Error", [
+      { field: "id", message: "Invalid event id" },
+    ]);
   }
 
   const result = await pool.query(`SELECT * FROM events WHERE id=$1`, [id]);
   if (result.rowCount === 0) {
-    throw AppError(404, "Event not found");
+    throw new AppError(404, "Event not found");
   }
   if (result.rows[0].organizer_id !== userId) {
-    throw AppError(403, "You can only change your own events");
+    throw new AppError(403, "You can only change your own events");
   }
   return result.rows[0];
 };
@@ -116,16 +128,21 @@ const updateEventInDB = async (
   const sentFields = fields.filter((field) => payload[field] !== undefined);
 
   if (sentFields.length === 0) {
-    throw AppError(400, "At least one field is required to update");
+    throw new AppError(400, "At least one field is required to update");
   }
+
+  const errors = [];
   if (payload.total_seats !== undefined && payload.total_seats <= 0) {
-    throw AppError(400, "total_seats must be greater than 0");
+    errors.push({ field: "total_seats", message: "Must be greater than 0" });
   }
   if (payload.price !== undefined && payload.price < 0) {
-    throw AppError(400, "price must be 0 or greater");
+    errors.push({ field: "price", message: "Must be 0 or greater" });
   }
   if (payload.date !== undefined && isNaN(new Date(payload.date).getTime())) {
-    throw AppError(400, "date is invalid");
+    errors.push({ field: "date", message: "date is invalid" });
+  }
+  if (errors.length) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
   await findOwnEvent(id, userId);
@@ -139,13 +156,13 @@ const updateEventInDB = async (
 
   if (payload.total_seats !== undefined) {
     const sold = await pool.query(
-      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+      `SELECT SUM(tickets_booked) AS sold
        FROM bookings WHERE event_id=$1 AND status='confirmed'`,
       [id],
     );
     const availableSeats = payload.total_seats - Number(sold.rows[0].sold);
     if (availableSeats < 0) {
-      throw AppError(
+      throw new AppError(
         400,
         "total_seats cannot be less than tickets already sold",
       );
@@ -172,7 +189,7 @@ const deleteEventFromDB = async (id: string, userId: number) => {
     [id],
   );
   if (confirmed.rowCount) {
-    throw AppError(400, "Cannot delete an event that has confirmed bookings");
+    throw new AppError(400, "Cannot delete an event that has confirmed bookings");
   }
 
   await pool.query(`DELETE FROM events WHERE id=$1`, [id]);

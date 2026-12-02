@@ -7,7 +7,6 @@ type TResponse<T> = {
   error?: any;
 };
 const sendResponse = <T>(res: Response, data: TResponse<any>) => {
-  console.log("sendResponse called");
   res.status(data.status).json({
     success: data.success,
     message: data.message,

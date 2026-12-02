@@ -1,5 +1,5 @@
 {
-  "name": "eventhive-api",
+  "name": "EventHive",
   "version": "1.0.0",
   "main": "server.ts",
   "scripts": {
@@ -9,6 +9,7 @@
     "format:check": "prettier --check ."
   },
   "author": "Rajibul Hasan Rayhan",
+  "authorEmail": "engrajibulhasan@gmail.com",
   "license": "ISC",
   "description": "",
   "devDependencies": {

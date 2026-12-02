@@ -7,7 +7,7 @@ const main = async () => {
   try {
     await initDB();
     app.listen(port, () => {
-      console.log(`Example app listening on port ${port}`);
+      console.log(`EventHive app listening on port ${port}`);
     });
   } catch (err) {
     console.log("Error in starting the server:", err);

@@ -12,27 +12,30 @@ const isEmpty = (value: unknown) =>
 const signupUserInDB = async (payload: signupPayload) => {
   const { name, email, password, role } = payload;
 
+  const errors = [];
   if (isEmpty(name)) {
-    throw AppError(400, "name is required");
+    errors.push({ field: "name", message: "name is required" });
   }
   if (isEmpty(email)) {
-    throw AppError(400, "email is required");
+    errors.push({ field: "email", message: "email is required" });
+  } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+    errors.push({ field: "email", message: "Invalid email address" });
   }
   if (isEmpty(password)) {
-    throw AppError(400, "password is required");
-  }
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    throw AppError(400, "Invalid email address");
+    errors.push({ field: "password", message: "password is required" });
   }
   if (role !== undefined && !Object.values(USER_ROLE).includes(role)) {
-    throw AppError(400, "role must be attendee or organizer");
+    errors.push({ field: "role", message: "role must be attendee or organizer" });
+  }
+  if (errors.length) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
   const existing = await pool.query(`SELECT id FROM users WHERE email=$1`, [
     email,
   ]);
   if (existing.rowCount) {
-    throw AppError(409, "Email already registered");
+    throw new AppError(409, "Email already registered");
   }
 
   const hashPassword = await bcrypt.hash(String(password), 10);
@@ -48,11 +51,15 @@ const signupUserInDB = async (payload: signupPayload) => {
 const loginUserInDB = async (payload: loginPayload) => {
   const { email, password } = payload;
 
+  const errors = [];
   if (isEmpty(email)) {
-    throw AppError(400, "email is required");
+    errors.push({ field: "email", message: "email is required" });
   }
   if (isEmpty(password)) {
-    throw AppError(400, "password is required");
+    errors.push({ field: "password", message: "password is required" });
+  }
+  if (errors.length) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
   const user = await pool.query(`SELECT * FROM users WHERE email=$1`, [email]);
@@ -60,7 +67,7 @@ const loginUserInDB = async (payload: loginPayload) => {
     user.rowCount !== 0 &&
     (await bcrypt.compare(String(password), user.rows[0].password));
   if (!matchPassword) {
-    throw AppError(401, "Invalid email or password");
+    throw new AppError(401, "Invalid email or password");
   }
 
   const { id, name, role } = user.rows[0];

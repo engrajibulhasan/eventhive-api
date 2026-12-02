@@ -8,8 +8,6 @@ const auth = (...roles: Role[]) => {
     //checking if the token is present in the request header
     //checking if the token is valid and not expired
     // if all the above checks pass, then we will attach the user object to the request object and call the next middleware
-    console.log("===========auth middleware", roles);
-    console.log("auth middleware", req.headers.authorization);
     const token = req.headers.authorization?.replace("Bearer ", "");
     if (!token) {
       return res
