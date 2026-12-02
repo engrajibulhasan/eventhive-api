@@ -60,20 +60,15 @@ const loginUserInDB = async (payload: loginPayload) => {
     throw AppError(401, "Invalid email or password");
   }
 
-  const jwtPayload = {
-    id: user.rows[0].id,
-    name: user.rows[0].name,
-    email: user.rows[0].email,
-    role: user.rows[0].role,
-  };
+  const { id, name, role } = user.rows[0];
 
-  const token = jwt.sign(jwtPayload, config.jwt_secret, {
+  const token = jwt.sign({ id, role }, config.jwt_secret, {
     expiresIn: config.jwt_expires_in,
   });
 
   return {
     token,
-    user: jwtPayload,
+    user: { id, name, email: user.rows[0].email, role },
   };
 };
 
