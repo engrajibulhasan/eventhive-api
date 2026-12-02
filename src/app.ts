@@ -20,7 +20,7 @@ app.use("/api/v1/bookings", bookingRouter);
 
 // Check Server
 app.get("/", (req: Request, res: Response) => {
-  res.status(200).json({ message: "Server is ok!" });
+  res.status(200).json({ success: true, message: "EventHive API is running" });
 });
 
 // Global Error Handler Middleware (must be registered after all routes)
