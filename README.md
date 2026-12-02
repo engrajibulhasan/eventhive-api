@@ -2,8 +2,10 @@
 
 An event & ticket booking backend.
 
-- **Live URL:** https://eventhive-api2.vercel.app
-- **Project video:**
+- **Live URL:** [https://eventhive-api2.vercel.app](https://eventhive-api2.vercel.app/)
+- **Technical Interview Video:**
+  - [JWT Authentication Flow](https://drive.google.com/file/d/19YSGDQqMgqk-LVeVPiDZ7VCUC6VZTOaY/view?usp=drivesdk)
+  - [Role-Based Authorization](https://drive.google.com/file/d/15p0hfjayu21Sb-ORaS6jgsfdjrGT53rQ/view?usp=drivesdk)
 
 ## Tech stack
 
