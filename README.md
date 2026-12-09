@@ -19,6 +19,7 @@ Code is organized by feature: `src/modules/<auth | event | booking>`, each with 
 - **attendee**: browse events, book tickets, see and cancel their own bookings
 - **organizer**: everything an attendee can do, plus create, update and delete their own events. Organizers can't book their own events.
 
+
 ## Run it locally
 
 ```bash
