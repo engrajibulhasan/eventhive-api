@@ -3,6 +3,7 @@
 An event & ticket booking backend.
 
 - **Live URL:** [https://eventhive-api2.vercel.app](https://eventhive-api2.vercel.app/)
+- **Latest release:** [v2.0.0](https://github.com/engrajibulhasan/eventhive-api/releases/latest)
 - **Technical Interview Video:**
   - [JWT Authentication Flow](https://drive.google.com/file/d/19YSGDQqMgqk-LVeVPiDZ7VCUC6VZTOaY/view?usp=drivesdk)
   - [Role-Based Authorization](https://drive.google.com/file/d/15p0hfjayu21Sb-ORaS6jgsfdjrGT53rQ/view?usp=drivesdk)
@@ -21,7 +22,7 @@ Code is organized by feature: `src/modules/<auth | event | booking>`, each with 
 ## Run it locally
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/engrajibulhasan/eventhive-api.git
 cd eventhive-api
 npm install
 cp .env.example .env    # then fill in the values
@@ -47,7 +48,7 @@ JWT_EXPIRES_IN=7d
 
 ## Auth
 
-Login returns a `token`. User can send it on protected routes in 2 format:
+Login returns a `token`. Send it on protected routes in either format:
 
 ```text
 Authorization: Bearer <token>
@@ -144,7 +145,7 @@ Send only the fields you want to change (`title`, `description`, `category`, `da
 { "title": "TypeScript Masterclass", "total_seats": 60 }
 ```
 
-If `total_seats` changes, available_seats = new total − tickets already sold. 
+If `total_seats` changes, `available_seats` = new total − tickets already sold.
 A price change only affects new bookings.
 Errors: `400` validation / empty body / total below tickets sold · `401` · `403` not the owner · `404`
 
@@ -188,4 +189,4 @@ Errors: `400` invalid id / event already started · `401` · `403` not your book
 
 ## Conclusion
 
-It's a small but nice project with some tricky parts. I learned a lot while working on it, especially about queries and handling complex logic.
+It's a small project with some tricky parts. I learned a lot while building it, especially about writing SQL queries and handling complex business logic.
